@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Cut | صالون حلاقة فاخر</title>
+  
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23d4af37%22><path d=%22M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm0 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z%22/></svg>">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg: #0a0a0a; --bg-light: #151515; --gold: #d4af37; --copper: #b87333;
+      --text: #f5f5f5; --text-muted: #a0a0a0; --danger: #e74c3c; --success: #2ecc71;
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @media (pointer: fine) { * { cursor: none !important; } }
+    
+    body {
+      background-color: var(--bg); color: var(--text); font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* أنميشن السكرول */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* الماوس */
+    .cursor-dot {
+      position: fixed; width: 8px; height: 8px; background-color: var(--gold);
+      border-radius: 50%; pointer-events: none; z-index: 10000;
+      transform: translate(-50%, -50%); transition: opacity 0.3s;
+      opacity: 0;
+    }
+    .cursor-ring {
+      position: fixed; width: 36px; height: 36px; border: 2px solid rgba(212, 175, 55, 0.6);
+      border-radius: 50%; pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, border-color 0.2s, opacity 0.3s;
+      opacity: 0;
+    }
+    .cursor-ring.hover-effect {
+      width: 55px; height: 55px; border-color: var(--gold); background: rgba(212, 175, 55, 0.1);
+    }
+    @media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+    /* شريط التنقل */
+    nav {
+      position: fixed; top: 0; width: 100%; padding: 15px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px);
+      z-index: 1000; border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .logo { color: var(--gold); font-size: 28px; font-family: 'Playfair Display', serif; font-weight: bold; letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 25px; align-items: center; }
+    .nav-links a { color: var(--text); text-decoration: none; font-size: 16px; font-weight: 700; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--gold); }
+    
+    .auth-btn { 
+      background: transparent; border: 2px solid var(--gold); color: var(--text) !important; 
+      padding: 5px 15px; border-radius: 50px; font-weight: bold; cursor: pointer; 
+      font-family: inherit; transition: 0.3s; display: flex; align-items: center; gap: 10px;
+    }
+    .auth-btn img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #fff; }
+    .auth-btn:hover { background: var(--gold); color: var(--bg) !important; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+
+    /* الأقسام */
+    .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1920&auto=format&fit=crop') center/cover; padding: 0 20px; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 80px; color: var(--gold); margin-bottom: 20px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+    .hero p { font-size: 24px; color: var(--text-muted); margin-bottom: 40px; max-width: 600px; }
+    .btn { padding: 15px 40px; background: transparent; border: 2px solid var(--gold); color: var(--gold); font-size: 18px; font-weight: 700; text-decoration: none; border-radius: 5px; transition: all 0.3s; cursor: pointer; }
+    .btn:hover { background: var(--gold); color: var(--bg); box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+
+    .gallery-section, .contact-section, .comments-section { padding: 100px 50px; background: var(--bg-light); }
+    .contact-section { background: var(--bg); }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold); text-align: center; margin-bottom: 60px; }
+    
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+    .gallery-item { border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #222; transition: 0.3s; }
+    .gallery-item:hover { border-color: var(--gold); transform: translateY(-5px); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(30%); transition: 0.5s; }
+    .gallery-item:hover img { transform: scale(1.05); filter: grayscale(0%); }
+
+    /* التعليقات */
+    .comments-layout { display: flex; gap: 40px; max-width: 1100px; margin: 0 auto; align-items: flex-start; }
+    .comment-form-box { flex: 1; background: #111; padding: 30px; border-radius: 15px; border: 1px solid #222; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .comment-form-box h3 { color: var(--gold); margin-bottom: 20px; font-size: 22px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
+    .input-group input, .input-group textarea { width: 100%; padding: 12px 15px; background: #000; border: 1px solid #333; color: white; border-radius: 8px; font-family: inherit; transition: 0.3s; }
+    .input-group input:focus, .input-group textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.1); }
+    .star-rating { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 8px; margin-bottom: 15px; }
+    .star-rating input { display: none; }
+    .star-rating label { font-size: 28px; color: #444; cursor: pointer; transition: 0.2s; }
+    .star-rating input:checked ~ label, .star-rating label:hover, .star-rating label:hover ~ label { color: var(--gold); }
+    .submit-comment-btn { width: 100%; padding: 14px; background: var(--gold); color: var(--bg); border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .submit-comment-btn:hover { background: var(--copper); transform: translateY(-2px); }
+    .comments-list-box { flex: 1.5; display: flex; flex-direction: column; gap: 20px; }
+    .comment-card { background: #111; padding: 25px; border-radius: 15px; border-right: 4px solid var(--gold); border: 1px solid #222; border-right-width: 4px; position: relative; }
+    .comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .comment-author { color: var(--gold); font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+    .comment-author img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--gold); }
+    .comment-date { color: #777; font-size: 12px; }
+    .comment-stars { color: var(--gold); font-size: 16px; margin-bottom: 10px; }
+    .comment-text { color: #ccc; font-size: 15px; line-height: 1.7; }
+    .admin-reply { background: #000; padding: 15px; border-radius: 8px; margin-top: 15px; border-right: 3px solid var(--copper); font-size: 14px; color: #aaa; }
+    .admin-reply strong { color: var(--copper); display: block; margin-bottom: 5px; }
+    .delete-own-btn { position: absolute; top: 20px; left: 20px; background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; transition: 0.3s; font-family: inherit; }
+    .delete-own-btn:hover { background: var(--danger); color: white; }
+
+    /* التواصل */
+    .contact-wrapper { display: flex; gap: 40px; max-width: 1100px; margin: 0 auto; background: #111; border-radius: 15px; border: 1px solid #222; overflow: hidden; }
+    .contact-info { flex: 1; padding: 50px; background: url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop') center/cover; position: relative; }
+    .contact-info::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.85); }
+    .contact-info-content { position: relative; z-index: 1; }
+    .contact-info h3 { color: var(--gold); font-size: 28px; margin-bottom: 20px; font-family: 'Playfair Display', serif; }
+    .contact-info p { color: #ccc; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; font-size: 16px; }
+    .contact-info i { color: var(--gold); font-size: 20px; }
+    .contact-links { flex: 1; padding: 50px; display: flex; flex-direction: column; justify-content: center; }
+    .contact-links h3 { color: var(--gold); font-size: 24px; margin-bottom: 30px; }
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .social-link { display: flex; align-items: center; gap: 10px; padding: 15px; background: #000; border: 1px solid #333; border-radius: 10px; color: white; text-decoration: none; transition: 0.3s; font-weight: bold; font-size: 15px; }
+    .social-link:hover { border-color: var(--gold); background: #1a1a1a; transform: translateY(-3px); }
+    .social-link i { font-size: 22px; }
+    .social-link.whatsapp i { color: #25D366; }
+    .social-link.instagram i { color: #E1306C; }
+    .social-link.facebook i { color: #1877F2; }
+    .social-link.tiktok i { color: #fff; }
+
+    /* لوحة تحكم الأدمن */
+    #adminPanel { display: none; position: fixed; inset: 0; background: #050505; z-index: 3000; flex-direction: row; }
+    .sidebar { width: 260px; background: #111; border-left: 1px solid #222; display: flex; flex-direction: column; padding: 20px 0; }
+    .sidebar-logo { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+    .sidebar-logo img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--gold); background: #fff; object-fit: cover; }
+    .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 5px; padding: 0 15px; }
+    .sidebar-menu li { padding: 15px 20px; color: var(--text-muted); cursor: pointer; border-radius: 8px; transition: 0.3s; font-weight: bold; display: flex; align-items: center; gap: 15px; }
+    .sidebar-menu li:hover, .sidebar-menu li.active { background: rgba(212, 175, 55, 0.1); color: var(--gold); }
+    .sidebar-menu li i { font-size: 18px; width: 20px; text-align: center; }
+    .logout-sidebar { margin-top: auto; padding: 0 15px; display: flex; flex-direction: column; gap: 10px; }
+    .btn-back-site { width: 100%; padding: 12px; background: transparent; border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-back-site:hover { background: var(--gold); color: var(--bg); }
+    .btn-logout { width: 100%; padding: 12px; background: transparent; border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: bold; transition: 0.3s; }
+    .btn-logout:hover { background: var(--danger); color: white; }
+    
+    .admin-content { flex: 1; padding: 40px; overflow-y: auto; background: #080808; }
+    .admin-content h1 { color: var(--gold); font-family: 'Playfair Display', serif; margin-bottom: 30px; }
+    .admin-tab-content { display: none; }
+    .admin-tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: #111; padding: 25px; border-radius: 10px; border: 1px solid #222; text-align: center; }
+    .stat-card i { font-size: 40px; color: var(--gold); margin-bottom: 15px; }
+    .stat-card h3 { font-size: 32px; color: white; margin-bottom: 5px; }
+    .stat-card p { color: var(--text-muted); font-size: 14px; }
+
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .data-table th, .data-table td { padding: 15px; text-align: right; border-bottom: 1px solid #222; }
+    .data-table th { background: #111; color: var(--gold); }
+    .data-table tr:hover { background: #151515; }
+    .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .badge.pending { background: #f1c40f; color: #000; }
+    .badge.approved { background: var(--success); color: #fff; }
+    .badge.rejected { background: var(--danger); color: #fff; }
+    .action-btn { padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-family: inherit; font-weight: bold; margin-left: 5px; }
+    .btn-approve { background: var(--success); color: white; }
+    .btn-reject { background: var(--danger); color: white; }
+    .reply-input { width: 100%; padding: 8px; margin-top: 5px; background: #000; border: 1px solid #444; color: white; border-radius: 3px; font-family: inherit; }
+
+    /* الفوتر */
+    footer { background: #050505; padding: 60px 20px 30px; border-top: 2px solid var(--gold); text-align: center; }
+    .footer-content { display: flex; flex-wrap: wrap; justify-content: space-around; max-width: 1000px; margin: 0 auto 40px; gap: 30px; }
+    .footer-col { flex: 1; min-width: 250px; text-align: right; }
+    .footer-col h3 { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 20px; }
+    .footer-col p, .footer-col a { color: var(--text-muted); font-size: 16px; margin-bottom: 10px; display: block; text-decoration: none; transition: 0.3s; }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom { border-top: 1px solid #222; padding-top: 20px; color: #666; font-size: 14px; }
+
+    @media(max-width: 900px) {
+      .comments-layout, .contact-wrapper { flex-direction: column; }
+      .contact-info { padding: 30px; }
+      .contact-links { padding: 30px; }
+    }
+    @media(max-width: 768px) {
+      nav { padding: 15px; flex-direction: column; gap: 15px; }
+      .nav-links { flex-wrap: wrap; justify-content: center; }
+      .hero h1 { font-size: 50px; }
+      .gallery-section, .contact-section, .comments-section { padding: 60px 20px; }
+      .footer-col { text-align: center; }
+      .social-grid { grid-template-columns: 1fr; }
+      
+      #adminPanel { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; align-items: center; border-left: none; border-bottom: 1px solid #222; }
+      .sidebar-logo { display: none; }
+      .sidebar-menu { flex-direction: row; padding: 0; }
+      .sidebar-menu li { padding: 10px; white-space: nowrap; }
+      .logout-sidebar { margin-top: 0; margin-right: auto; flex-direction: row; padding: 0; }
+      .btn-back-site, .btn-logout { padding: 8px 15px; width: auto; white-space: nowrap; }
+      .admin-content { padding: 20px; }
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 4000;
+      display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--bg-light); padding: 40px; border-radius: 10px;
+      border: 1px solid var(--gold); width: 90%; max-width: 500px; position: relative;
+    }
+    .close-btn { position: absolute; top: 15px; left: 20px; font-size: 24px; color: var(--text-muted); background: none; border: none; cursor: pointer; }
+    .modal-box h2 { color: var(--gold); margin-bottom: 20px; font-family: 'Playfair Display', serif; text-align: center; }
+    .form-group { margin-bottom: 15px; text-align: right; }
+    .form-group label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 14px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px; background: #000; border: 1px solid #333;
+      color: white; border-radius: 5px; font-family: inherit; transition: 0.3s;
+    }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--gold); }
+    .submit-btn { width: 100%; padding: 12px; background: var(--gold); color: var(--bg); border: none; border-radius: 5px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+    .submit-btn:hover { background: var(--copper); }
+
+    .google-btn { width: 100%; padding: 12px; background: #fff; color: #333; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s; margin-bottom: 20px; }
+    .google-btn:hover { background: #f1f1f1; }
+    .google-btn i { color: #db4437; font-size: 18px; }
+    .divider { display: flex; align-items: center; text-align: center; color: #777; margin-bottom: 20px; }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #333; }
+    .divider:not(:empty)::before { margin-left: .25em; }
+    .divider:not(:empty)::after { margin-right: .25em; }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav id="mainNav">
+    <div class="logo">THE CUT</div>
+    <div class="nav-links" id="navLinks"></div>
+  </nav>
+
+  <div id="publicSite">
+    <section class="hero" id="home">
+      <h1 class="reveal">فن الحلاقة</h1>
+      <p class="reveal">نحن لا نقص الشعر، نحن نصنع الأسلوب. تجربة حلاقة فاخرة تليق بك.</p>
+      <button class="btn reveal" onclick="openBookingModal()">احجز موعدك الآن</button>
+    </section>
+
+    <section class="gallery-section" id="gallery">
+      <h2 class="section-title reveal">معرض أعمالنا</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=800&auto=format&fit=crop" alt="حلاقة 1"></div>
+        <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=800&auto=format&fit=crop" alt="حلاقة 2"></div>
+        <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop" alt="حلاقة 3"></div>
+      </div>
+    </section>
+
+    <section class="comments-section" id="comments">
+      <h2 class="section-title reveal">آراء عملائنا</h2>
+      <div class="comments-layout">
+        <div class="comment-form-box reveal">
+          <h3>شاركنا رأيك</h3>
+          <form id="commentForm">
+            <div class="input-group" id="nameInputGroup">
+              <label>الاسم (اختياري - اتركه فارغاً للتسجيل كمجهول)</label>
+              <input type="text" id="guestName" placeholder="اكتب اسمك هنا...">
+            </div>
+            <div class="input-group">
+              <label>تقييمك</label>
+              <div class="star-rating">
+                <input type="radio" id="star5" name="rating" value="5" checked /><label for="star5">★</label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1">★</label>
+              </div>
+            </div>
+            <div class="input-group">
+              <label>تعليقك</label>
+              <textarea id="commentText" rows="4" required placeholder="اكتب تجربتك بالتفصيل..."></textarea>
+            </div>
+            <button type="submit" class="submit-comment-btn"><i class="fa-solid fa-paper-plane"></i> نشر التعليق</button>
+          </form>
+        </div>
+        <div class="comments-list-box reveal" id="publicComments"></div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <h2 class="section-title reveal">تواصل معنا</h2>
+      <div class="contact-wrapper reveal">
+        <div class="contact-info">
+          <div class="contact-info-content">
+            <h3>The Cut</h3>
+            <p><i class="fa-solid fa-location-dot"></i> شارع التحرير، وسط البلد، القاهرة</p>
+            <p><i class="fa-solid fa-phone"></i> <span dir="ltr">+20 123 456 7890</span></p>
+            <p><i class="fa-solid fa-envelope"></i> info@thecut.com</p>
+          </div>
+        </div>
+        <div class="contact-links">
+          <h3>تابعنا على وسائل التواصل</h3>
+          <div class="social-grid">
+            <a href="https://wa.me/201234567890" target="_blank" class="social-link whatsapp"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+            <a href="https://instagram.com" target="_blank" class="social-link instagram"><i class="fa-brands fa-instagram"></i> إنستجرام</a>
+            <a href="https://facebook.com" target="_blank" class="social-link facebook"><i class="fa-brands fa-facebook"></i> فيسبوك</a>
+            <a href="https://tiktok.com" target="_blank" class="social-link tiktok"><i class="fa-brands fa-tiktok"></i> تيك توك</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="adminPanel">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="The Cut Logo">
+      </div>
+      <ul class="sidebar-menu">
+        <li class="active" onclick="switchAdminTab('stats', this)"><i class="fa-solid fa-chart-pie"></i> الإحصائيات</li>
+        <li onclick="switchAdminTab('bookings', this)"><i class="fa-solid fa-calendar-check"></i> الحجوزات</li>
+        <li onclick="switchAdminTab('comments', this)"><i class="fa-solid fa-comments"></i> التعليقات</li>
+      </ul>
+      <div class="logout-sidebar">
+        <button class="btn-back-site" onclick="showPublicSite()"><i class="fa-solid fa-arrow-right"></i> رجوع للموقع</button>
+        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> تسجيل خروج</button>
+      </div>
+    </div>
+    
+    <div class="admin-content">
+      <div id="admin-tab-stats" class="admin-tab-content active">
+        <h1>نظرة عامة</h1>
+        <div class="stats-grid">
+          <div class="stat-card"><i class="fa-solid fa-calendar-check"></i><h3 id="stat-total-bookings">0</h3><p>إجمالي الحجوزات</p></div>
+          <div class="stat-card"><i class="fa-solid fa-clock"></i><h3 id="stat-pending-bookings">0</h3><p>حجوزات قيد الانتظار</p></div>
+          <div class="stat-card"><i class="fa-solid fa-comments"></i><h3 id="stat-total-comments">0</h3><p>إجمالي التعليقات</p></div>
+        </div>
+      </div>
+
+      <div id="admin-tab-bookings" class="admin-tab-content">
+        <h1>إدارة الحجوزات</h1>
+        <table class="data-table">
+          <thead>
+            <tr><th>الاسم</th><th>رقم الهاتف</th><th>عدد الأشخاص</th><th>الخدمة</th><th>التاريخ والوقت</th><th>الحالة</th><th>إجراءات</th></tr>
+          </thead>
+          <tbody id="adminBookingsList"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-tab-comments" class="admin-tab-content">
+        <h1>إدارة التعليقات</h1>
+        <div id="adminCommentsList" style="display: flex; flex-direction: column; gap: 15px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-col"><h3>The Cut</h3><p>نحن لا نقص الشعر، نحن نصنع الأسلوب. تجربة حلاقة فاخرة تليق بك.</p></div>
+      <div class="footer-col"><h3>تواصل معنا</h3><p>📍 شارع التحرير، القاهرة</p><p>📞 +20 123 456 7890</p><p>✉️ info@thecut.com</p></div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 THE CUT. جميع الحقوق محفوظة.</p></div>
+  </footer>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal('loginModal')">×</button>
+      <h2 id="loginTitle">تسجيل الدخول</h2>
+      <button class="google-btn" onclick="simulateGoogleLogin()"><i class="fa-brands fa-google"></i> الدخول باستخدام Google</button>
+      <div class="divider">أو</div>
+      <form id="loginForm">
+        <div class="form-group" id="nameField" style="display: none;">
+          <label>الاسم الكامل</label>
+          <input type="text" id="regName" placeholder="أدخل اسمك">
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" required placeholder="example@mail.com">
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="submit-btn" id="authSubmitBtn">دخول</button>
+        <p style="text-align: center; margin-top: 15px; font-size: 14px;">
+          <a href="#" id="toggleAuthMode" style="color: var(--copper);">ليس لديك حساب؟ إنشاء حساب جديد</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الحجز -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal('bookingModal')">×</button>
+      <h2>احجز موعدك</h2>
+      <form id="bookingForm">
+        <div class="form-group">
+          <label>الخدمة المطلوبة</label>
+          <select id="bookService" required>
+            <option value="حلاقة كلاسيكية">حلاقة كلاسيكية - 150 ج.م</option>
+            <option value="تهذيب اللحية">تهذيب اللحية - 80 ج.م</option>
+            <option value="العناية بالبشرة">العناية بالبشرة - 120 ج.م</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>عدد الأشخاص (بحد أقصى 6)</label>
+          <input type="number" id="bookPersons" min="1" max="6" value="1" required>
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="bookDate" required>
+        </div>
+        <div class="form-group">
+          <label>الوقت</label>
+          <input type="time" id="bookTime" required>
+        </div>
+        <button type="submit" class="submit-btn">تأكيد الحجز</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== الماوس المخصص ====================
+    const cursorDot = document.getElementById('cursorDot');
+    const cursorRing = document.getElementById('cursorRing');
+    
+    document.addEventListener('mousemove', (e) => {
+      cursorDot.style.left = e.clientX + 'px';
+      cursorDot.style.top = e.clientY + 'px';
+      cursorDot.style.opacity = 1;
+      setTimeout(() => {
+        cursorRing.style.left = e.clientX + 'px';
+        cursorRing.style.top = e.clientY + 'px';
+        cursorRing.style.opacity = 1;
+      }, 50);
+    });
+
+    document.querySelectorAll('a, button, input, textarea, select, .sidebar-menu li').forEach(el => {
+      el.addEventListener('mouseenter', () => cursorRing.classList.add('hover-effect'));
+      el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover-effect'));
+    });
+
+    // ==================== أنميشن السكرول ====================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('active');
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ==================== المتغيرات الأساسية ====================
+    let isLoginMode = true;
+    let currentUser = JSON.parse(localStorage.getItem('cut_currentUser')) || null;
+
+    if (!localStorage.getItem('cut_users')) {
+      const defaultAdmin = [{ name: 'Ahmed', email: 'admin@thecut.com', password: 'admin123', role: 'admin' }];
+      localStorage.setItem('cut_users', JSON.stringify(defaultAdmin));
+    }
+
+    let users = JSON.parse(localStorage.getItem('cut_users')) || [];
+    let bookings = JSON.parse(localStorage.getItem('cut_bookings')) || [];
+    let comments = JSON.parse(localStorage.getItem('cut_comments')) || [];
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // ==================== تسجيل الدخول والإنشاء ====================
+    document.getElementById('toggleAuthMode').addEventListener('click', (e) => {
+      e.preventDefault();
+      isLoginMode = !isLoginMode;
+      document.getElementById('loginTitle').textContent = isLoginMode ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
+      document.getElementById('authSubmitBtn').textContent = isLoginMode ? 'دخول' : 'تسجيل';
+      document.getElementById('toggleAuthMode').textContent = isLoginMode ? 'ليس لديك حساب؟ إنشاء حساب جديد' : 'لديك حساب بالفعل؟ تسجيل الدخول';
+      document.getElementById('nameField').style.display = isLoginMode ? 'none' : 'block';
+    });
+
+    function simulateGoogleLogin() {
+      // هنا بنحاكي اختيار حساب جوجل
+      const googleEmail = prompt("أدخل بريدك الإلكتروني (جوجل) لتسجيل الدخول أو إنشاء حساب:", "user@gmail.com");
+      if (!googleEmail) return; // لو المستخدم ضغط إلغاء
+
+      const googleName = prompt("أدخل اسمك:", "مستخدم جوجل");
+      
+      let existingUser = users.find(u => u.email === googleEmail);
+      
+      if (!existingUser) {
+        // إنشاء حساب جديد لو مش موجود
+        existingUser = { name: googleName || googleEmail.split('@')[0], email: googleEmail, password: 'google_auth_' + Date.now(), role: 'user' };
+        users.push(existingUser);
+        localStorage.setItem('cut_users', JSON.stringify(users));
+        alert('تم إنشاء حساب جديد عبر جوجل بنجاح!');
+      }
+      
+      currentUser = existingUser;
+      localStorage.setItem('cut_currentUser', JSON.stringify(currentUser));
+      closeModal('loginModal');
+      updateUI();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const nameInput = document.getElementById('regName').value;
+
+      if (isLoginMode) {
+        const user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+          currentUser = user;
+          localStorage.setItem('cut_currentUser', JSON.stringify(user));
+          closeModal('loginModal');
+          updateUI();
+        } else {
+          alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        }
+      } else {
+        if (users.find(u => u.email === email)) {
+          alert('هذا البريد الإلكتروني مسجل بالفعل');
+          return;
+        }
+        const newUser = { name: nameInput || email.split('@')[0], email, password, role: 'user' };
+        users.push(newUser);
+        localStorage.setItem('cut_users', JSON.stringify(users));
+        alert('تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.');
+        isLoginMode = true;
+        document.getElementById('toggleAuthMode').click();
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('cut_currentUser');
+      document.getElementById('adminPanel').style.display = 'none';
+      updateUI();
+    }
+
+    function showPublicSite() {
+      document.getElementById('publicSite').style.display = 'block';
+      document.getElementById('adminPanel').style.display = 'none';
+    }
+
+    function updateUI() {
+      const navLinks = document.getElementById('navLinks');
+      const publicSite = document.getElementById('publicSite');
+      const adminPanel = document.getElementById('adminPanel');
+      
+      const nameGroup = document.getElementById('nameInputGroup');
+      if (nameGroup) nameGroup.style.display = currentUser ? 'none' : 'block';
+
+      if (currentUser) {
+        if (currentUser.role === 'admin') {
+          navLinks.innerHTML = `
+            <a href="#home">الرئيسية</a>
+            <a href="#gallery">معرض أعمالنا</a>
+            <a href="#comments">التعليقات</a>
+            <a href="#contact">تواصل معنا</a>
+            <button class="auth-btn" onclick="publicSite.style.display='none'; adminPanel.style.display='flex'; updateStats();" style="background: var(--gold); color: var(--bg) !important; border: none;">
+              <i class="fa-solid fa-user-shield"></i> دخول أدمن
+            </button>
+            <button class="auth-btn" onclick="logout()">تسجيل خروج</button>
+          `;
+          publicSite.style.display = 'none';
+          adminPanel.style.display = 'flex';
+          updateStats();
+        } else {
+          navLinks.innerHTML = `
+            <a href="#home">الرئيسية</a>
+            <a href="#gallery">معرض أعمالنا</a>
+            <a href="#comments">التعليقات</a>
+            <a href="#contact">تواصل معنا</a>
+            <span style="color: var(--gold); font-weight: bold;">مرحباً، ${currentUser.name}</span>
+            <button class="auth-btn" onclick="logout()">تسجيل خروج</button>
+          `;
+          publicSite.style.display = 'block';
+          adminPanel.style.display = 'none';
+        }
+      } else {
+        navLinks.innerHTML = `
+          <a href="#home">الرئيسية</a>
+          <a href="#gallery">معرض أعمالنا</a>
+          <a href="#comments">التعليقات</a>
+          <a href="#contact">تواصل معنا</a>
+          <button class="auth-btn" onclick="openModal('loginModal')">
+            <img src="logo.png" alt="Login Icon"> دخول
+          </button>
+        `;
+        publicSite.style.display = 'block';
+        adminPanel.style.display = 'none';
+      }
+      renderPublicComments();
+      renderAdminBookings();
+      renderAdminComments();
+    }
+
+    function switchAdminTab(tabName, element) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sidebar-menu li').forEach(el => el.classList.remove('active'));
+      document.getElementById(`admin-tab-${tabName}`).classList.add('active');
+      element.classList.add('active');
+      if (tabName === 'stats') updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total-bookings').textContent = bookings.length;
+      document.getElementById('stat-pending-bookings').textContent = bookings.filter(b => b.status === 'pending').length;
+      document.getElementById('stat-total-comments').textContent = comments.length;
+    }
+
+    // ==================== نظام الحجوزات الذكي ====================
+    function openBookingModal() {
+      if (!currentUser) {
+        alert('يجب تسجيل الدخول أولاً لحجز موعد.');
+        openModal('loginModal');
+        return;
+      }
+      // وضع حد أدنى للتاريخ (النهاردة)
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('bookDate').setAttribute('min', today);
+      openModal('bookingModal');
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const dateVal = document.getElementById('bookDate').value;
+      const timeVal = document.getElementById('bookTime').value;
+      const persons = parseInt(document.getElementById('bookPersons').value);
+      const service = document.getElementById('bookService').value;
+
+      if (persons < 1 || persons > 6) {
+        alert('عدد الأشخاص يجب أن يكون بين 1 و 6.');
+        return;
+      }
+
+      // 1. التحقق من أن التاريخ ليس في الماضي (وإن كان اليوم، التحقق من الوقت)
+      const selectedDateTime = new Date(`${dateVal}T${timeVal}`);
+      const now = new Date();
+
+      if (selectedDateTime < now) {
+        alert('لا يمكنك حجز موعد في وقت مضي أو تاريخ تم تخطيه. اختر وقتاً قادماً.');
+        return;
+      }
+
+      // 2. التحقق من شرط ساعة على الأقل من أي حجز آخر
+      // بنجيب كل الحجوزات وبنشوف لو في حجز قريب من الوقت اللي اختاره
+      for (let b of bookings) {
+        const existingDateTime = new Date(`${b.date}T${b.time}`);
+        const diffMs = Math.abs(selectedDateTime - existingDateTime);
+        const diffHours = diffMs / (1000 * 60 * 60);
+
+        if (diffHours < 1) {
+          alert(`عذراً، لا يمكن الحجز في هذا الوقت. يجب أن يكون الفرق ساعة على الأقل من حجز آخر (يوجد حجز يوم ${b.date} الساعة ${b.time}).`);
+          return;
+        }
+      }
+
+      // لو عدى الشروط كلها، بنحفظ الحجز
+      const newBooking = {
+        id: Date.now(),
+        customerName: currentUser.name,
+        customerEmail: currentUser.email,
+        phone: 'غير مدخل', // ممكن نضيف حقل للهاتف لو حابب
+        persons: persons,
+        service: service,
+        date: dateVal,
+        time: timeVal,
+        status: 'pending'
+      };
+      
+      bookings.push(newBooking);
+      localStorage.setItem('cut_bookings', JSON.stringify(bookings));
+      alert('تم إرسال طلب الحجز بنجاح، في انتظار موافقة الإدارة.');
+      closeModal('bookingModal');
+      e.target.reset();
+      renderAdminBookings();
+      updateStats();
+    });
+
+    function renderAdminBookings() {
+      const tbody = document.getElementById('adminBookingsList');
+      if(!tbody) return;
+      tbody.innerHTML = '';
+      if (bookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">لا توجد حجوزات حالياً</td></tr>';
+        return;
+      }
+      [...bookings].reverse().forEach(b => {
+        let badgeClass = b.status === 'pending' ? 'pending' : b.status === 'approved' ? 'approved' : 'rejected';
+        let statusText = b.status === 'pending' ? 'قيد الانتظار' : b.status === 'approved' ? 'تم القبول' : 'مرفوض';
+        tbody.innerHTML += `
+          <tr>
+            <td>${b.customerName}</td>
+            <td>${b.customerEmail}</td>
+            <td>${b.persons} أشخاص</td>
+            <td>${b.service}</td>
+            <td>${b.date} - ${b.time}</td>
+            <td><span class="badge ${badgeClass}">${statusText}</span></td>
+            <td>
+              ${b.status === 'pending' ? `
+                <button class="action-btn btn-approve" onclick="updateBookingStatus(${b.id}, 'approved')">موافقة</button>
+                <button class="action-btn btn-reject" onclick="updateBookingStatus(${b.id}, 'rejected')">رفض</button>
+              ` : 'تم اتخاذ إجراء'}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function updateBookingStatus(id, status) {
+      const index = bookings.findIndex(b => b.id === id);
+      if (index !== -1) {
+        bookings[index].status = status;
+        localStorage.setItem('cut_bookings', JSON.stringify(bookings));
+        renderAdminBookings();
+        updateStats();
+      }
+    }
+
+    // ==================== التعليقات ====================
+    document.getElementById('commentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let authorName = "مجهول";
+      let authorEmail = null;
+      if (currentUser) {
+        authorName = currentUser.name;
+        authorEmail = currentUser.email;
+      } else {
+        const guestName = document.getElementById('guestName').value.trim();
+        if (guestName) authorName = guestName;
+      }
+      const ratingValue = document.querySelector('input[name="rating"]:checked').value;
+      const stars = '⭐'.repeat(parseInt(ratingValue));
+      const newComment = {
+        id: Date.now(), author: authorName, email: authorEmail,
+        rating: stars, text: document.getElementById('commentText').value,
+        reply: null, date: new Date().toLocaleDateString('ar-EG')
+      };
+      comments.push(newComment);
+      localStorage.setItem('cut_comments', JSON.stringify(comments));
+      alert('شكراً لك! تم نشر تعليقك.');
+      e.target.reset();
+      renderPublicComments();
+      renderAdminComments();
+      updateStats();
+    });
+
+    function renderPublicComments() {
+      const container = document.getElementById('publicComments');
+      if(!container) return;
+      container.innerHTML = '';
+      if (comments.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #777;">لا توجد تعليقات بعد.</p>';
+        return;
+      }
+      [...comments].reverse().forEach(c => {
+        let showDeleteBtn = (currentUser && c.email === currentUser.email) || (currentUser && currentUser.role === 'admin');
+        container.innerHTML += `
+          <div class="comment-card">
+            ${showDeleteBtn ? `<button class="delete-own-btn" onclick="deleteOwnComment(${c.id})"><i class="fa-solid fa-trash"></i> حذف</button>` : ''}
+            <div class="comment-header">
+              <span class="comment-author"><img src="logo.png" alt="User"> ${c.author}</span>
+              <span class="comment-date">${c.date}</span>
+            </div>
+            <div class="comment-stars">${c.rating}</div>
+            <p class="comment-text">"${c.text}"</p>
+            ${c.reply ? `<div class="admin-reply"><strong>رد الإدارة:</strong> ${c.reply}</div>` : ''}
+          </div>
+        `;
+      });
+    }
+
+    function deleteOwnComment(id) {
+      if(confirm('هل أنت متأكد من حذف هذا التعليق؟')) {
+        comments = comments.filter(c => c.id !== id);
+        localStorage.setItem('cut_comments', JSON.stringify(comments));
+        renderPublicComments();
+        renderAdminComments();
+        updateStats();
+      }
+    }
+
+    function renderAdminComments() {
+      const container = document.getElementById('adminCommentsList');
+      if(!container) return;
+      container.innerHTML = '';
+      if (comments.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #777;">لا توجد تعليقات.</p>';
+        return;
+      }
+      [...comments].reverse().forEach(c => {
+        container.innerHTML += `
+          <div class="comment-card" style="border-right-color: var(--copper); border-right-width: 4px; border-radius: 10px; margin-bottom: 10px;">
+            <div class="comment-header">
+              <span class="comment-author"><img src="logo.png" alt="User" style="width:30px;height:30px;border-radius:50%"> ${c.author} <span style="color:var(--gold)">${c.rating}</span></span>
+            </div>
+            <p class="comment-text">"${c.text}"</p>
+            ${c.reply ? 
+              `<div class="admin-reply"><strong>ردك:</strong> ${c.reply}</div>
+               <button class="action-btn btn-reject" style="margin-top:10px;" onclick="deleteComment(${c.id})">حذف التعليق</button>` 
+              : 
+              `<div style="margin-top: 10px; display:flex; gap:10px;">
+                <input type="text" id="reply-${c.id}" class="reply-input" placeholder="اكتب ردك هنا...">
+                <button class="action-btn btn-approve" onclick="submitReply(${c.id})">إرسال</button>
+               </div>`
+            }
+          </div>
+        `;
+      });
+    }
+
+    function submitReply(id) {
+      const replyText = document.getElementById(`reply-${id}`).value;
+      if (!replyText) return alert('اكتب رداً أولاً');
+      const index = comments.findIndex(c => c.id === id);
+      if (index !== -1) {
+        comments[index].reply = replyText;
+        localStorage.setItem('cut_comments', JSON.stringify(comments));
+        renderAdminComments();
+        renderPublicComments();
+      }
+    }
+
+    function deleteComment(id) {
+      if(confirm('هل أنت متأكد من حذف هذا التعليق؟')) {
+        comments = comments.filter(c => c.id !== id);
+        localStorage.setItem('cut_comments', JSON.stringify(comments));
+        renderAdminComments();
+        renderPublicComments();
+        updateStats();
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
